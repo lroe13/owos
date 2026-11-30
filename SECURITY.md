@@ -4,7 +4,7 @@ OwOS 0.0.1 is a development proof of concept. No production support window, secu
 
 ## Reporting a vulnerability
 
-GitHub private vulnerability reporting is planned to be enabled when the repository is created; it is not yet enabled in this local publication snapshot. Once enabled, use **Security → Report a vulnerability**. If that option is unavailable, ask a maintainer for a private reporting method without disclosing the exploit or sensitive details publicly. No private contact address is established by this document.
+Private vulnerability reporting is enabled. Use [Security → Report a vulnerability](https://github.com/lroe13/owos/security/advisories/new) to contact the maintainer privately. Do not post exploit details in a public issue.
 
 Include the affected source/image revision, prerequisites, impact, minimal reproduction and a suggested mitigation if known. Use synthetic data. Do not send credentials, private music libraries, unredacted databases or third-party personal information. Coordinate any public technical disclosure with the maintainer; ordinary non-sensitive bugs can use the issue tracker.
 

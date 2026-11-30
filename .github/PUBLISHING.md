@@ -1,9 +1,11 @@
-# Publishing handoff
+# Publication status and maintainer checklist
 
-This checklist covers publishing the source repository and preparing later binary
-releases. The project name is **OwOS** (OwO + OS); the intended owner is **lroe13**.
-The selected source-preview repository slug is `owos`. The destination and canonical URL are
-not configured, so no live project URL is assumed here.
+The source repository is **https://github.com/lroe13/owos**, owned by `lroe13`.
+Its source-only development preview omits uncertain visual assets and all music,
+OS images, firmware, private profiles and caches. GitHub private vulnerability
+reporting is enabled. See [publication scope](../PUBLICATION.md).
+
+The checklist below remains applicable to later updates and binary releases.
 
 ## Source repository
 
@@ -19,8 +21,7 @@ Before the owner publishes a source preview:
    tests as controller or physical Pi acceptance.
 4. Review [LICENSE](../LICENSE), [third-party notices](../THIRD_PARTY_NOTICES.md),
    [security reporting](../SECURITY.md) and the
-   [code of conduct](../CODE_OF_CONDUCT.md). Enable GitHub private vulnerability reporting during repository creation
-   and verify it before inviting vulnerability reports; it is not yet enabled.
+   [code of conduct](../CODE_OF_CONDUCT.md). Verify GitHub private vulnerability reporting remains enabled before inviting reports.
 5. Review GitHub permissions, issue forms and Actions settings. The fast workflow
    needs no secrets. The manual ARM64 workflow consumes runner resources and has
    not yet produced an observed hosted result. Keep publishing permissions out
@@ -56,7 +57,7 @@ bytes. Publishing source does not imply permission to publish an appliance image
 - **Repository slug:** `owos` (source preview; destination not yet configured)
 - **Description:** Controller-first DJ appliance for Raspberry Pi 4, built on Mixxx with an 800×480 interface. Emulator-tested development prototype.
 - **Suggested topics:** `dj`, `mixxx`, `raspberry-pi`, `arm64`, `qt`, `midi`, `touchscreen`, `open-source`
-- **Homepage:** leave unset until an actual maintained destination is chosen.
+- **Homepage:** the repository documentation at `https://github.com/lroe13/owos/tree/main/wiki`.
 - **Social preview:** leave unset. No screenshot, GIF or mockup assets are included
   or authorized for this publication.
 

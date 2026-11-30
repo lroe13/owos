@@ -11,7 +11,7 @@ Built on Mixxx · Targeting Raspberry Pi 4 · 800 × 480 touchscreen
 </div>
 
 
-> **Development preview — v0.0.1.** A Pi-format ARM64 image boots into the native interface in QEMU and has produced both synthetic deck signals. Physical Pi/controller, real USB-export, latency and endurance validation remain pending. [Read the exact evidence](wiki/validation/2026-11-30-candidate-n2-boot.md).
+> **Source-only development preview — v0.0.1-source-preview.1.** No bootable image or uncertain visual assets are distributed. Historical local Pi-QEMU checks are documented separately; physical Pi/controller, real USB-export, latency and endurance validation remain pending. [Publication scope](PUBLICATION.md).
 
 ## A DJ setup without the laptop
 

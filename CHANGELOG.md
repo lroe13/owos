@@ -2,6 +2,13 @@
 
 This records development changes, not a promise of stable support. Artifact-specific acceptance is recorded in the linked validation reports. A source commit newer than an image's embedded revision does not change that image.
 
+## 0.0.1-source-preview.1 — 2026-11-30
+
+- First public source-only OwOS preview, derived from the local engineering snapshot identified in PUBLICATION.md.
+- Excludes permission-unconfirmed design references, real-track captures, music and OS images.
+- Retains build scripts, native integration sources, tests and clearly scoped engineering evidence.
+- Starts separate publication history with the maintainer’s GitHub noreply identity; original local history remains intact.
+
 ## Unreleased
 
 - Project renamed **OwOS** (OwO + OS). Current repository/documentation branding uses the new name; legacy paths, native identifiers and immutable images retain their recorded names.
