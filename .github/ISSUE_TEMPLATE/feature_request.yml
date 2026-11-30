@@ -1,0 +1,30 @@
+name: Bounded feature proposal
+description: Propose one milestone-sized workflow or improvement.
+title: "[Proposal] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User workflow and problem
+      description: Describe the controller/touch workflow and the concrete limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope and upstream reuse
+      description: Identify the milestone, applicable approved reference and Mixxx capability to reuse. Explain any proposed architectural deviation.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance evidence
+      description: Define observable outcomes and distinguish software checks from required physical testing.
+    validations:
+      required: true
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: Exclusions and tradeoffs
+      description: Explain what this change intentionally leaves for a later milestone.

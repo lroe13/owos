@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+umask 077
+export XDG_CURRENT_DESKTOP=DeckOS
+export QT_QPA_PLATFORM=xcb
+# DeckOS renders at the appliance's native 800x480 logical resolution.
+export QT_SCALE_FACTOR=1
+case " $(cat /proc/cmdline) " in
+  *" deckos.emulator=1 "*)
+    export QT_OPENGL=software
+    export LIBGL_ALWAYS_SOFTWARE=1
+    ;;
+esac
+export XDG_CONFIG_HOME=/var/lib/deck-os/config
+export XDG_CACHE_HOME=/var/lib/deck-os/cache
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" /var/lib/deck-os/log
+xsetroot -solid black
+xset s off
+xset -dpms || true
+openbox --config-file /etc/deck-os/openbox.xml &
+window_manager_pid=$!
+trap 'kill "$window_manager_pid" 2>/dev/null || true' EXIT HUP INT TERM
+# PulseAudio chooses the available device. Real master/cue routing stays explicit.
+pulseaudio --start --exit-idle-time=-1 || true
+# Journald owns retention throughout the session; no unbounded duplicate file.
+# If capture or the application fails, continue to the same recovery terminal.
+systemd-cat --identifier=deck-os-session --level-prefix=false /usr/local/bin/deck-os-run || true
+# Avoid a crash/relogin loop. This terminal runs as the unprivileged deck user.
+xterm -title 'Deck OS recovery' -e /bin/sh -c '
+  printf "Mixxx exited. Session: journalctl -b -t deck-os-session\nEngine log: /var/lib/deck-os/mixxx/mixxx.log\nRestart: systemd-cat -t deck-os-session deck-os-run\n"
+  exec /bin/bash
+'

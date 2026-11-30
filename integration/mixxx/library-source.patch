@@ -1,0 +1,263 @@
+--- a/src/library/browse/browsefeature.cpp
++++ b/src/library/browse/browsefeature.cpp
+@@ -277,6 +277,20 @@
+ void BrowseFeature::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {
+     // store the sidebar widget pointer for later use in onRightClickChild
+     m_pSidebarWidget = pSidebarWidget;
++}
++
++void BrowseFeature::deckOsOpenPath(const QString& path) {
++    if (!QFileInfo(path).isDir()) {
++        return;
++    }
++    auto access = mixxx::FileAccess(mixxx::FileInfo(path));
++    if (!access.isReadable()) {
++        return;
++    }
++    emit saveModelState();
++    m_browseModel.setPath(std::move(access));
++    emit showTrackModel(&m_proxyModel);
++    emit enableCoverArtDisplay(false);
+ }
+
+ void BrowseFeature::activate() {
+--- a/src/library/browse/browsefeature.h
++++ b/src/library/browse/browsefeature.h
+@@ -44,6 +44,7 @@
+     void slotRemoveQuickLink();
+     void slotAddToLibrary();
+     void slotRefreshDirectoryTree();
++    void deckOsOpenPath(const QString& path);
+     void activate() override;
+     void activateChild(const QModelIndex& index) override;
+     void onRightClickChild(const QPoint& globalPos, const QModelIndex& index) override;
+--- a/src/library/library.cpp
++++ b/src/library/library.cpp
+@@ -18,6 +18,11 @@
+ #include "library/library_prefs.h"
+ #include "library/librarycontrol.h"
+ #include "library/libraryfeature.h"
++#include "library/librarytablemodel.h"
++#include "widget/deckoslibrarygroups.h"
++#include "widget/deckoslibraryhierarchy.h"
++#include "control/controlproxy.h"
++#include <QStandardItemModel>
+ #include "library/mixxxlibraryfeature.h"
+ #include "library/recording/recordingfeature.h"
+ #include "library/rekordbox/rekordboxfeature.h"
+@@ -529,6 +534,179 @@
+     if (m_pAnalysisFeature) {
+         m_pAnalysisFeature->resumeAnalysis();
+     }
++}
++
++void Library::deckOsOpenCategory(const QString& category) {
++    ++m_deckOSSourceGeneration;
++    if (m_deckOSHierarchy) m_deckOSHierarchy->setEnabled(true);
++    m_deckOSCategory = category;
++    auto* model = m_pMixxxLibraryFeature->trackTableModel();
++    if (model) {
++        model->setExtraFilter(QString());
++    }
++    if ((category == "Artists" || category == "Albums") && m_pLibraryWidget) {
++        if (!m_deckOSGroups) {
++            auto* groups = new DeckOSLibraryGroups(m_pLibraryWidget, m_pDbConnectionPool,
++                    [owner = QPointer<Library>(this)](const QString& filter) {
++                        if (!owner) {
++                            return;
++                        }
++                        auto* tracks = owner->m_pMixxxLibraryFeature->trackTableModel();
++                        if (tracks) {
++                            tracks->setExtraFilter(filter);
++                            owner->m_pMixxxLibraryFeature->searchAndActivate(QString());
++                        }
++                    });
++            if (!m_pLibraryWidget->registerView(QStringLiteral("DeckOSGroups"), groups)) {
++                delete groups;
++                return;
++            }
++            m_deckOSGroups = groups;
++        }
++        static_cast<DeckOSLibraryGroups*>(m_deckOSGroups.data())->openCategory(category);
++        m_pLibraryWidget->switchToView(QStringLiteral("DeckOSGroups"));
++    } else if ((category == "Playlists" || category == "Folders") && m_pLibraryWidget) {
++        LibraryFeature* feature = category == "Playlists"
++                ? static_cast<LibraryFeature*>(m_pPlaylistFeature)
++                : static_cast<LibraryFeature*>(m_pBrowseFeature);
++        auto activate = [feature](const QModelIndex& index) { feature->activateChild(index); };
++        auto expand = [feature](const QModelIndex& index) { feature->onLazyChildExpandation(index); };
++        if (!m_deckOSHierarchy) {
++            auto* hierarchy = new DeckOSLibraryHierarchy(m_pLibraryWidget,
++                    feature->sidebarModel(), activate, expand);
++            if (!m_pLibraryWidget->registerView(QStringLiteral("DeckOSHierarchy"), hierarchy)) {
++                delete hierarchy;
++                return;
++            }
++            m_deckOSHierarchy = hierarchy;
++        } else {
++            static_cast<DeckOSLibraryHierarchy*>(m_deckOSHierarchy.data())->setFeature(
++                    feature->sidebarModel(), activate, expand);
++        }
++        static_cast<DeckOSLibraryHierarchy*>(m_deckOSHierarchy.data())->setEmptyText(
++                category == "Playlists" ? tr("No playlists") : tr("No folders"));
++        m_pLibraryWidget->switchToView(QStringLiteral("DeckOSHierarchy"));
++    } else if (category == "History") {
++        for (auto* feature : std::as_const(m_features)) {
++            if (auto* history = qobject_cast<SetlogFeature*>(feature)) {
++                history->activate();
++                break;
++            }
++        }
++    } else if (category == "Tracks" || category == "Search") {
++        m_pMixxxLibraryFeature->searchAndActivate(QString());
++    }
++}
++
++bool Library::deckOsSourceBusy(const QString& path) const {
++    for (auto* feature : m_features) {
++        auto* rekordbox = qobject_cast<RekordboxFeature*>(feature);
++        if (rekordbox && rekordbox->isDeckOSImportActiveForRoot(path)) return true;
++    }
++    return false;
++}
++
++void Library::deckOsShowSourceStatus(const QString& text) {
++    if (!m_pLibraryWidget) return;
++    if (!m_deckOSSourceStatusModel) m_deckOSSourceStatusModel = new QStandardItemModel(this);
++    if (!m_deckOSHierarchy) {
++        auto* hierarchy = new DeckOSLibraryHierarchy(m_pLibraryWidget,
++                m_deckOSSourceStatusModel, {});
++        if (!m_pLibraryWidget->registerView(QStringLiteral("DeckOSHierarchy"), hierarchy)) {
++            delete hierarchy;
++            return;
++        }
++        m_deckOSHierarchy = hierarchy;
++    }
++    auto* hierarchy = static_cast<DeckOSLibraryHierarchy*>(m_deckOSHierarchy.data());
++    hierarchy->setFeature(m_deckOSSourceStatusModel, {});
++    hierarchy->setEmptyText(text);
++    hierarchy->setEnabled(false);
++    m_pLibraryWidget->switchToView(QStringLiteral("DeckOSHierarchy"));
++}
++
++void Library::deckOsOpenSource(const QString& path) {
++    const auto generation = ++m_deckOSSourceGeneration;
++    if (!m_deckOSSourceObserversInstalled) {
++        m_deckOSSourceObserversInstalled = true;
++        auto* page = new ControlProxy("[DeckOS]", "page", this);
++        auto* category = new ControlProxy("[DeckOS]", "category", this);
++        connect(page, &ControlProxy::valueChanged, this, [this](double value) {
++            if (value != 1) ++m_deckOSSourceGeneration;
++        });
++        connect(category, &ControlProxy::valueChanged, this, [this](double value) {
++            if (value != 5) ++m_deckOSSourceGeneration;
++        });
++    }
++    m_deckOSCategory = path.isEmpty() ? QStringLiteral("Tracks") : QStringLiteral("Folders");
++    if (auto* model = m_pMixxxLibraryFeature->trackTableModel()) model->setExtraFilter(QString());
++    if (path.isEmpty()) {
++        m_pMixxxLibraryFeature->searchAndActivate(QString());
++        return;
++    }
++    const auto root = RekordboxFeature::validatedDeckOSRoot(path);
++    if (root.isEmpty()) {
++        deckOsOpenCategory(QStringLiteral("Folders"));
++        m_pBrowseFeature->deckOsOpenPath(path);
++        return;
++    }
++    RekordboxFeature* rekordbox = nullptr;
++    for (auto* feature : std::as_const(m_features)) {
++        if ((rekordbox = qobject_cast<RekordboxFeature*>(feature))) break;
++    }
++    if (!rekordbox || !m_pLibraryWidget) return;
++    m_deckOSCategory = QStringLiteral("Rekordbox");
++    disconnect(m_deckOSSourceReadyConnection);
++    m_deckOSSourceReadyConnection = connect(rekordbox, &RekordboxFeature::deckOsRootReady,
++            this, [this, rekordbox, root, generation](const QString& readyRoot,
++                          const QModelIndex& index, const QString& error) {
++                ControlProxy page("[DeckOS]", "page");
++                ControlProxy category("[DeckOS]", "category");
++                if (readyRoot != root || generation != m_deckOSSourceGeneration ||
++                        page.get() != 1 || category.get() != 5 ||
++                        m_deckOSCategory != "Rekordbox" || !m_pLibraryWidget) return;
++                if (!error.isEmpty() || !index.isValid()) {
++                    deckOsShowSourceStatus(error.isEmpty() ? tr("Export unavailable") : error);
++                    return;
++                }
++                auto* hierarchy = static_cast<DeckOSLibraryHierarchy*>(m_deckOSHierarchy.data());
++                if (!hierarchy) return;
++                hierarchy->setFeature(rekordbox->sidebarModel(),
++                        [rekordbox](const QModelIndex& child) { rekordbox->activateChild(child); });
++                hierarchy->setFeatureRoot(index);
++                hierarchy->setEmptyText(tr("No playlists"));
++                hierarchy->setEnabled(true);
++                m_pLibraryWidget->switchToView(QStringLiteral("DeckOSHierarchy"));
++            });
++    deckOsShowSourceStatus(tr("Reading Rekordbox export…"));
++    if (!rekordbox->deckOsOpenRoot(root)) deckOsShowSourceStatus(tr("Export unavailable or busy"));
++}
++
++
++void Library::deckOsBack() {
++    if (!m_pLibraryWidget) {
++        return;
++    }
++    auto* current = m_pLibraryWidget->currentWidget();
++    if (current == m_deckOSHierarchy.data()) {
++        if (static_cast<DeckOSLibraryHierarchy*>(current)->backToParent()) {
++            return;
++        }
++    } else if ((m_deckOSCategory == "Folders" || m_deckOSCategory == "Playlists" ||
++                m_deckOSCategory == "Rekordbox")) {
++        if (m_deckOSHierarchy) {
++            m_pLibraryWidget->switchToView(QStringLiteral("DeckOSHierarchy"));
++        } else {
++            deckOsOpenCategory(m_deckOSCategory);
++        }
++        return;
++    } else if ((m_deckOSCategory == "Artists" || m_deckOSCategory == "Albums") &&
++               m_deckOSGroups && current != m_deckOSGroups.data()) {
++        m_pLibraryWidget->switchToView(QStringLiteral("DeckOSGroups"));
++        return;
++    }
++    ControlProxy page("[DeckOS]", "page");
++    page.set(0);
+ }
+
+ void Library::slotShowTrackModel(QAbstractItemModel* model) {
+--- a/src/library/library.h
++++ b/src/library/library.h
+@@ -23,6 +23,7 @@
+ class LibraryFeature;
+ class LibraryTableModel;
+ class KeyboardEventFilter;
++class DeckOSLibraryGroups;
+ class MixxxLibraryFeature;
+ class PlayerManager;
+ class PlaylistFeature;
+@@ -111,6 +112,10 @@
+ #endif
+
+   public slots:
++    void deckOsOpenSource(const QString& path);
++    bool deckOsSourceBusy(const QString& path) const;
++    void deckOsBack();
++    void deckOsOpenCategory(const QString& category);
+     void slotShowTrackModel(QAbstractItemModel* model);
+     void slotSwitchToView(const QString& view);
+     void slotLoadTrack(TrackPointer pTrack);
+@@ -169,6 +174,14 @@
+     const static QString m_sTrackViewName;
+     const static QString m_sAutoDJViewName;
+     WLibrary* m_pLibraryWidget;
++    QPointer<QWidget> m_deckOSGroups;
++    QPointer<QWidget> m_deckOSHierarchy;
++    QString m_deckOSCategory;
++    void deckOsShowSourceStatus(const QString& text);
++    QAbstractItemModel* m_deckOSSourceStatusModel = nullptr;
++    QMetaObject::Connection m_deckOSSourceReadyConnection;
++    quint64 m_deckOSSourceGeneration = 0;
++    bool m_deckOSSourceObserversInstalled = false;
+     MixxxLibraryFeature* m_pMixxxLibraryFeature;
+     PlaylistFeature* m_pPlaylistFeature;
+     CrateFeature* m_pCrateFeature;

@@ -1,0 +1,8 @@
+# Mixxx 2.5.6 src/proto/headers.proto, HeaderViewState.
+# WTrackTableViewHeader restores columns by name and hides omitted columns.
+header_state { hidden: false size: 236 column_name: "title" }
+header_state { hidden: false size: 150 column_name: "artist" }
+header_state { hidden: false size: 72 column_name: "bpm" }
+header_state { hidden: false size: 54 column_name: "key" }
+header_state { hidden: false size: 84 column_name: "duration" }
+sort_indicator_shown: false

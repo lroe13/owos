@@ -1,0 +1,163 @@
+--- a/src/library/rekordbox/rekordboxfeature.h
++++ b/src/library/rekordbox/rekordboxfeature.h
+@@ -25,6 +25,7 @@
+ #pragma once
+ 
+ #include <QFuture>
++#include <QPersistentModelIndex>
+ #include <QFutureWatcher>
+ #include <QStringListModel>
+ #include <QtConcurrentRun>
+@@ -65,6 +66,14 @@
+             KeyboardEventFilter* keyboard) override;
+ 
+     TreeItemModel* sidebarModel() const override;
++    // Caller supplies a verified read-only mount; no mount or source writes occur here.
++    bool deckOsOpenRoot(const QString& root);
++    bool isDeckOSImportActiveForRoot(const QString& root) const;
++    static QString validatedDeckOSRoot(const QString& root);
++
++  signals:
++    void deckOsRootReady(const QString& root, const QModelIndex& deviceIndex,
++            const QString& error);
+ 
+   public slots:
+     void activate() override;
+@@ -77,6 +86,11 @@
+     void htmlLinkClicked(const QUrl& link);
+ 
+   private:
++    void finishDeckOSImport(const QString& error);
++    bool m_deckOSDiscoveryPending = false;
++    bool m_deckOSTracksPending = false;
++    QString m_deckOSImportRoot;
++    QPersistentModelIndex m_deckOSDeviceIndex;
+     QString formatRootViewHtml() const;
+     std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
+             const QVariant& data) override;
+--- a/src/library/rekordbox/rekordboxfeature.cpp
++++ b/src/library/rekordbox/rekordboxfeature.cpp
+@@ -5,6 +5,7 @@
+ #include <rekordbox_pdb.h>
+ 
+ #include <QMap>
++#include <QTimer>
+ #include <QMessageBox>
+ #include <QSettings>
+ #include <QString>
+@@ -1483,10 +1484,66 @@
+ void RekordboxFeature::refreshLibraryModels() {
+ }
+ 
++QString RekordboxFeature::validatedDeckOSRoot(const QString& root) {
++    const QFileInfo directory(root);
++    const QString canonical = directory.canonicalFilePath();
++    const QFileInfo exportFile(QDir(canonical).filePath(kPdbPath));
++    if (!directory.isDir() || canonical.isEmpty() || canonical == "/" ||
++            !exportFile.isFile() || !exportFile.isReadable() ||
++            !exportFile.canonicalFilePath().startsWith(canonical + "/")) {
++        return {};
++    }
++    return canonical;
++}
++
++bool RekordboxFeature::isDeckOSImportActiveForRoot(const QString& root) const {
++    return !m_deckOSImportRoot.isEmpty() && QDir::cleanPath(root) == m_deckOSImportRoot;
++}
++
++bool RekordboxFeature::deckOsOpenRoot(const QString& rootPath) {
++    if (!m_deckOSImportRoot.isEmpty() || m_tracksFuture.isRunning() ||
++            m_devicesFuture.isRunning() || m_deckOSDiscoveryPending || m_deckOSTracksPending) {
++        return false;
++    }
++    const QString root = validatedDeckOSRoot(rootPath);
++    if (root.isEmpty()) return false;
++    // Mount paths can be reused by another disk. Never reuse an earlier import.
++    auto* treeRoot = m_pSidebarModel->getRootItem();
++    auto database = m_pTrackCollection->database();
++    for (int row = treeRoot->childRows() - 1; row >= 0; --row) {
++        auto* child = treeRoot->child(row);
++        if (child->getData().toList().value(0).toString() == root) {
++            clearDeviceTables(database, child);
++            m_pSidebarModel->removeRows(row, 1);
++        }
++    }
++    std::vector<std::unique_ptr<TreeItem>> children;
++    children.push_back(std::make_unique<TreeItem>(root,
++            QVariant(QList<QString>{root, IS_RECORDBOX_DEVICE})));
++    m_pSidebarModel->insertTreeItemRows(std::move(children), 0);
++    m_deckOSDeviceIndex = m_pSidebarModel->index(0, 0, m_pSidebarModel->getRootIndex());
++    if (!m_deckOSDeviceIndex.isValid()) return false;
++    // Reuse the native parser, worker future, device tree and temporary SQL models.
++    activateChild(m_deckOSDeviceIndex);
++    m_deckOSImportRoot = root;
++    return true;
++}
++
++void RekordboxFeature::finishDeckOSImport(const QString& error) {
++    const QString root = m_deckOSImportRoot;
++    const QPersistentModelIndex index = m_deckOSDeviceIndex;
++    QTimer::singleShot(0, this, [this, root, index, error] {
++        m_deckOSImportRoot.clear();
++        emit deckOsRootReady(root, index, error);
++    });
++}
++
+ void RekordboxFeature::activate() {
++    if (!m_deckOSImportRoot.isEmpty()) return;
+     qDebug() << "RekordboxFeature::activate()";
+ 
+     // Let a worker thread do the XML parsing
++    m_deckOSDiscoveryPending = true;
+     m_devicesFuture = QtConcurrent::run(findRekordboxDevices);
+     m_devicesFutureWatcher.setFuture(m_devicesFuture);
+     m_title = tr("(loading) Rekordbox");
+@@ -1499,6 +1556,7 @@
+ }
+ 
+ void RekordboxFeature::activateChild(const QModelIndex& index) {
++    if (!m_deckOSImportRoot.isEmpty()) return;
+     if (!index.isValid()) {
+         return;
+     }
+@@ -1526,6 +1584,7 @@
+         qDebug() << "Parse Rekordbox Device DB: " << playlist;
+ 
+         // Let a worker thread do the XML parsing
++        m_deckOSTracksPending = true;
+         m_tracksFuture = QtConcurrent::run(parseDeviceDB, static_cast<Library*>(parent())->dbConnectionPool(), item);
+         m_tracksFutureWatcher.setFuture(m_tracksFuture);
+ 
+@@ -1541,6 +1600,7 @@
+ }
+ 
+ void RekordboxFeature::onRekordboxDevicesFound() {
++    m_deckOSDiscoveryPending = false;
+     const QList<TreeItem*> result = m_devicesFuture.result();
+     auto foundDevices = std::vector<std::unique_ptr<TreeItem>>(result.cbegin(), result.cend());
+ 
+@@ -1617,6 +1677,7 @@
+ }
+ 
+ void RekordboxFeature::onTracksFound() {
++    m_deckOSTracksPending = false;
+     qDebug() << "onTracksFound";
+     m_pSidebarModel->triggerRepaint();
+ 
+@@ -1625,9 +1686,16 @@
+         devicePlaylist = m_tracksFuture.result();
+     } catch (const std::exception& e) {
+         qWarning() << "Failed to load Rekordbox database:" << e.what();
++        if (!m_deckOSImportRoot.isEmpty()) finishDeckOSImport(tr("Unable to read Rekordbox export"));
+         return;
+     }
+ 
++    if (!m_deckOSImportRoot.isEmpty()) {
++        finishDeckOSImport(devicePlaylist.isEmpty() ||
++                        validatedDeckOSRoot(m_deckOSImportRoot) != m_deckOSImportRoot
++                ? tr("Unable to read Rekordbox export") : QString());
++        return;
++    }
+     qDebug() << "Show Rekordbox Device Playlist: " << devicePlaylist;
+ 
+     m_pRekordboxPlaylistModel->setPlaylist(devicePlaylist);

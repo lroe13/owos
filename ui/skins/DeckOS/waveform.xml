@@ -1,0 +1,17 @@
+<!DOCTYPE template>
+<Template>
+  <Visual>
+    <ObjectName>Visual</ObjectName><Pos>6,<Variable name="y"/></Pos><Size>788f,89f</Size><Group><Variable name="group"/></Group>
+    <BgColor>#10151c</BgColor><SignalColor>#347dd0</SignalColor>
+    <SignalLowColor>#307bc9</SignalLowColor><SignalMidColor>#d35237</SignalMidColor><SignalHighColor>#ffd579</SignalHighColor>
+    <SignalRGBLowColor>#307bc9</SignalRGBLowColor><SignalRGBMidColor>#d35237</SignalRGBMidColor><SignalRGBHighColor>#ffd579</SignalRGBHighColor>
+    <BeatColor>#f1f5f9</BeatColor><PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#e76e6e</EndOfTrackColor><AxesColor>#10151c</AxesColor>
+    <PlayedOverlayColor>#222832</PlayedOverlayColor>
+    <DefaultMark><Align>top</Align><Color>#48a774</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+    <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom</Align><Color>#ff6969</Color><TextColor>#ffffff</TextColor></Mark>
+    <MarkRange><StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl><Color>#65c58b</Color><Opacity>0.3</Opacity><DisabledColor>#657080</DisabledColor><DisabledOpacity>0.15</DisabledOpacity></MarkRange>
+    <Mark><Control>loop_start_position</Control><Text>IN</Text><Align>bottom</Align><Color>#65c58b</Color><TextColor>#ffffff</TextColor></Mark>
+    <Mark><Control>loop_end_position</Control><Text>OUT</Text><Align>bottom</Align><Color>#65c58b</Color><TextColor>#ffffff</TextColor></Mark>
+
+  </Visual>
+</Template>

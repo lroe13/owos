@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible software defect without private data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For exploitable security issues, follow SECURITY.md instead of posting details here. Use synthetic media and redact logs."
+  - type: input
+    id: revision
+    attributes:
+      label: Source revision or image checksum
+      description: Include both when testing a packaged image, plus its version label (for example 0.0.1-dev.20261130.2).
+    validations:
+      required: true
+  - type: dropdown
+    id: environment_type
+    attributes:
+      label: Evidence environment
+      options:
+        - Full-image emulator
+        - Native helper or desktop preview
+        - Physical Raspberry Pi / controller
+        - Automated fixture test
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, architecture, build route, emulator version or physical model, display and connected devices.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Start from a fresh isolated profile where possible. Include exact commands and the smallest input fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behavior
+      description: Explain what failed, how often, and whether playback continued.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and limits
+      description: Redacted log excerpts, screenshots, test output and attempted workarounds. State what was not tested. Do not attach raw images, personal databases, private keys or copyrighted tracks.

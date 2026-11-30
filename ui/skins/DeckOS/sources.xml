@@ -1,0 +1,12 @@
+<!DOCTYPE template>
+<Template>
+  <DeckOSSources>
+    <ObjectName>DeckOSSources</ObjectName>
+    <Pos>0,32</Pos><Size>800f,448f</Size>
+    <Connection><ConfigKey>[DeckOS],page</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>3</IsEqual></Transform></Connection>
+  </DeckOSSources>
+  <DeckOSNavigation>
+    <Pos>0,32</Pos><Size>156f,390f</Size>
+    <Connection><ConfigKey>[DeckOS],page</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>3</IsEqual></Transform></Connection>
+  </DeckOSNavigation>
+</Template>

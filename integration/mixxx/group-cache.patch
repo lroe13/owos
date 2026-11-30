@@ -1,0 +1,41 @@
+--- a/src/library/basetrackcache.cpp
++++ b/src/library/basetrackcache.cpp
+@@ -1,5 +1,6 @@
+ #include "library/basetrackcache.h"
+
++#include "library/deckosgroupquery.h"
+ #include "library/queryutil.h"
+ #include "library/searchquery.h"
+ #include "library/searchqueryparser.h"
+@@ -480,13 +481,15 @@
+     // is a SQL string and creates a SqlNode from it, and the issue with that is
+     // that SqlNode::match(TrackPointer) always returns true -- which leads to
+     // false positive matches when we iterate over the dirty tracks below.
+-    QString searchPlusExtraFilter = searchQuery;
+-    if (!extraFilter.isEmpty()) {
+-        searchPlusExtraFilter += ' ';
+-        searchPlusExtraFilter += extraFilter;
+-    }
+-    const std::unique_ptr<QueryNode> pQuery =
+-            m_pQueryParser->parseQuery(searchPlusExtraFilter, QString());
++    auto pQuery = parseDeckOSFilteredQuery(*m_pQueryParser, searchQuery, extraFilter);
++    if (!pQuery) {
++        QString searchPlusExtraFilter = searchQuery;
++        if (!extraFilter.isEmpty()) {
++            searchPlusExtraFilter += ' ';
++            searchPlusExtraFilter += extraFilter;
++        }
++        pQuery = m_pQueryParser->parseQuery(searchPlusExtraFilter, QString());
++    }
+
+     QString filter = pQuery->toSql();
+     if (!filter.isEmpty()) {
+@@ -556,7 +559,7 @@
+         // the search and extra filter are empty
+         // or
+         // the track matches the search and ids (if not empty) contains its id
+-        bool shouldBeInResultSet = searchPlusExtraFilter.isEmpty() ||
++        bool shouldBeInResultSet = (searchQuery.isEmpty() && extraFilter.isEmpty()) ||
+                 ((ids.isEmpty() || ids.contains(trackId)) && pQuery->match(pTrack));
+
+         // If the track is in this result set.

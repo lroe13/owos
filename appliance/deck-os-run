@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+version_timeout=20
+case " $(cat /proc/cmdline) " in
+  *" deckos.emulator=1 "*) version_timeout=180 ;;
+esac
+exec python3 /opt/deck-os/scripts/run-poc.py \
+  --mixxx /usr/local/bin/mixxx \
+  --state-dir /var/lib/deck-os/mixxx \
+  --version-timeout "$version_timeout" \
+  --full-screen \
+  /opt/deck-os/fixtures/SYNTHETIC-deck-1-120bpm.wav \
+  /opt/deck-os/fixtures/SYNTHETIC-deck-2-128bpm.wav

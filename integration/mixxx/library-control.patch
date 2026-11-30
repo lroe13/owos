@@ -1,0 +1,149 @@
+--- a/src/library/librarycontrol.cpp
++++ b/src/library/librarycontrol.cpp
+@@ -18,9 +18,47 @@
+ #include "widget/wlibrarysidebar.h"
+ #include "widget/wsearchlineedit.h"
+ #include "widget/wtracktableview.h"
++#include "widget/wdeckosnavigation.h"
++#include "widget/deckoslibrarygroups.h"
++#include "widget/deckoslibraryhierarchy.h"
++#include "widget/wdeckossources.h"
+ 
+ namespace {
+ const QString kAppGroup = QStringLiteral("[App]");
++
++// Only the visible DeckOS browser/source shell overrides stock focus traversal.
++// Popups and modal dialogs must retain their own upstream navigation semantics.
++WDeckOSNavigation* deckOSNavigation(WLibrary* library) {
++    if (!library || QApplication::activeModalWidget() || QApplication::activePopupWidget() ||
++            QApplication::activeWindow() != library->window()) {
++        return nullptr;
++    }
++    for (auto* navigation : library->window()->findChildren<WDeckOSNavigation*>()) {
++        if (navigation->isVisible()) {
++            return navigation;
++        }
++    }
++    return nullptr;
++}
++
++WDeckOSSources* deckOSSources(WLibrary* library) {
++    for (auto* sources : library->window()->findChildren<WDeckOSSources*>()) {
++        if (sources->isVisible()) {
++            return sources;
++        }
++    }
++    return nullptr;
++}
++
++void focusDeckOSContent(WLibrary* library, WSearchLineEdit* search) {
++    if (auto* sources = deckOSSources(library)) {
++        sources->focusList();
++    } else if (search && search->isVisible()) {
++        search->setFocus();
++    } else if (library->isVisible() && library->getActiveView()) {
++        library->getActiveView()->setFocus();
++    }
++}
+ } // namespace
+ 
+ LoadToGroupController::LoadToGroupController(LibraryControl* pParent, const QString& group)
+@@ -696,6 +734,31 @@
+         return;
+     }
+ 
++    if (auto* navigation = deckOSNavigation(m_pLibraryWidget)) {
++        if (navigation->hasCategoryFocus()) {
++            navigation->moveCategoryFocus(static_cast<int>(v));
++            return;
++        }
++        if (auto* hierarchy = dynamic_cast<DeckOSLibraryHierarchy*>(m_pLibraryWidget->getActiveView());
++                hierarchy && hierarchy->hasFocus()) {
++            hierarchy->moveSelection(static_cast<int>(v));
++            return;
++        }
++        if (auto* groups = dynamic_cast<DeckOSLibraryGroups*>(m_pLibraryWidget->getActiveView());
++                groups && groups->hasFocus()) {
++            groups->moveSelection(static_cast<int>(v));
++            return;
++        }
++        if (auto* sources = deckOSSources(m_pLibraryWidget); sources && sources->hasListFocus()) {
++            const auto key = v < 0 ? Qt::Key_Up : Qt::Key_Down;
++            for (int step = 0; step < static_cast<int>(std::abs(v)); ++step) {
++                QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier);
++                QApplication::sendEvent(QApplication::focusWidget(), &event);
++            }
++            return;
++        }
++    }
++
+     switch (m_focusedWidget) {
+     case FocusWidget::Sidebar: {
+         int i = static_cast<int>(v);
+@@ -797,6 +860,36 @@
+ }
+ 
+ void LibraryControl::slotMoveFocus(double v) {
++    if (auto* navigation = deckOSNavigation(m_pLibraryWidget)) {
++        if (v == 0) {
++            return;
++        }
++        if (v < 0 && !navigation->hasCategoryFocus() &&
++                !deckOSSources(m_pLibraryWidget) && m_pLibrary) {
++            // Use the same history/parent behavior as the touch Back button.
++            m_pLibrary->deckOsBack();
++            return;
++        }
++        if (navigation->hasCategoryFocus()) {
++            if (v > 0) {
++                navigation->activateFocusedCategory();
++            }
++            focusDeckOSContent(m_pLibraryWidget, m_pSearchbox);
++        } else if (auto* hierarchy = dynamic_cast<DeckOSLibraryHierarchy*>(m_pLibraryWidget->getActiveView());
++                   hierarchy && hierarchy->hasFocus() && v > 0) {
++            hierarchy->activateSelection();
++        } else if (auto* groups = dynamic_cast<DeckOSLibraryGroups*>(m_pLibraryWidget->getActiveView());
++                   groups && groups->hasFocus() && v > 0) {
++            groups->activateSelection();
++        } else if (auto* sources = deckOSSources(m_pLibraryWidget);
++                   sources && sources->hasListFocus() && v > 0) {
++            sources->openSelectedSource();
++            focusDeckOSContent(m_pLibraryWidget, m_pSearchbox);
++        } else {
++            navigation->focusSelectedCategory();
++        }
++        return;
++    }
+     // Don't use Key_Tab + ShiftModifier for moving focus backwards!
+     // This would indeed move the focus, though it has a significant side-effect
+     // compared to pressing Shift + Tab on a real keyboard:
+@@ -1015,6 +1108,29 @@
+         return;
+     }
+ 
++    if (auto* navigation = deckOSNavigation(m_pLibraryWidget)) {
++        if (navigation->hasCategoryFocus()) {
++            navigation->activateFocusedCategory();
++            focusDeckOSContent(m_pLibraryWidget, m_pSearchbox);
++            return;
++        }
++        if (auto* hierarchy = dynamic_cast<DeckOSLibraryHierarchy*>(m_pLibraryWidget->getActiveView());
++                hierarchy && hierarchy->hasFocus()) {
++            hierarchy->activateSelection();
++            return;
++        }
++        if (auto* groups = dynamic_cast<DeckOSLibraryGroups*>(m_pLibraryWidget->getActiveView());
++                groups && groups->hasFocus()) {
++            groups->activateSelection();
++            return;
++        }
++        if (auto* sources = deckOSSources(m_pLibraryWidget); sources && sources->hasListFocus()) {
++            sources->openSelectedSource();
++            focusDeckOSContent(m_pLibraryWidget, m_pSearchbox);
++            return;
++        }
++    }
++
+     switch (m_focusedWidget) {
+     case FocusWidget::Sidebar:
+         // Focus the library if this is a leaf node in the tree

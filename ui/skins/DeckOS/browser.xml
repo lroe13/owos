@@ -1,0 +1,39 @@
+<!DOCTYPE template>
+<Template><WidgetGroup><ObjectName>BrowserPage</ObjectName><Pos>0,32</Pos><Size>800f,448f</Size><Children>
+
+<LibrarySidebar><ObjectName>BrowserSidebar</ObjectName><Pos>0,0</Pos><Size>0f,0f</Size><Connection><ConfigKey>[DeckOS],page</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>-1</IsEqual></Transform></Connection></LibrarySidebar>
+<DeckOSNavigation><ObjectName>BrowserNavigation</ObjectName><Pos>0,0</Pos><Size>156f,390f</Size></DeckOSNavigation>
+<Library><ObjectName>BrowserLibrary</ObjectName><Pos>156,0</Pos><Size>644f,298f</Size><ShowButtonText>false</ShowButtonText><TrackTableBackgroundColorOpacity>0</TrackTableBackgroundColorOpacity></Library>
+<!-- SearchBox deliberately skips XML connections upstream; bind its parent. -->
+<WidgetGroup><ObjectName>BrowserSearchRow</ObjectName><Pos>156,0</Pos><Size>644f,36f</Size><Children>
+  <SearchBox><ObjectName>BrowserSearch</ObjectName><Pos>0,0</Pos><Size>556f,36f</Size><BgColor>#252932</BgColor><FgColor>#eeeeee</FgColor></SearchBox>
+</Children><Connection><ConfigKey>[DeckOS],category</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>7</IsEqual></Transform></Connection></WidgetGroup>
+<TrackProperty><ObjectName>PreviewTitle</ObjectName><Pos>168,298</Pos><Size>500f,24f</Size><Group>[PreviewDeck1]</Group><Property>info</Property><Elide>right</Elide></TrackProperty>
+<NumberPos><ObjectName>PreviewTime</ObjectName><Pos>672,298</Pos><Size>116f,24f</Size><Group>[PreviewDeck1]</Group></NumberPos>
+<Overview><ObjectName>PreviewOverview</ObjectName><Pos>168,332</Pos><Size>622f,54f</Size><Group>[PreviewDeck1]</Group>
+<BgColor>#10151c</BgColor><BeatColor>#cbd5e1</BeatColor><SignalColor>#347dd0</SignalColor><SignalLowColor>#307bc9</SignalLowColor><SignalMidColor>#d35237</SignalMidColor><SignalHighColor>#ffd579</SignalHighColor><PlayPosColor>#ffffff</PlayPosColor><PlayedOverlayColor>#222832</PlayedOverlayColor>
+<DefaultMark><Align>top</Align><Color>#48a774</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+<Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom</Align><Color>#ff6969</Color><TextColor>#ffffff</TextColor></Mark>
+<Connection><ConfigKey>[PreviewDeck1],playposition</ConfigKey><EmitOnDownPress>false</EmitOnDownPress></Connection></Overview>
+<PushButton><ObjectName>BrowserBack</ObjectName><Pos>6,398</Pos><Size>108f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>BACK</Text></State><State><Number>1</Number><Text>BACK</Text></State>
+<Connection><ConfigKey>[DeckOS],browser_back</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection></PushButton>
+<PushButton><ObjectName>SettingButton</ObjectName><Pos>120,398</Pos><Size>136f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>PREVIEW</Text></State><State><Number>1</Number><Text>PAUSE PREVIEW</Text></State>
+<Connection><ConfigKey>[DeckOS],browser_preview_ready</ConfigKey><BindProperty>enabled</BindProperty></Connection><Connection><ConfigKey>[PreviewDeck1],LoadSelectedTrackAndPlay</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease><ConnectValueToWidget>false</ConnectValueToWidget></Connection><Connection><ConfigKey>[PreviewDeck1],play</ConfigKey><ConnectValueFromWidget>false</ConnectValueFromWidget></Connection></PushButton>
+<PushButton><ObjectName>SettingButton</ObjectName><Pos>262,398</Pos><Size>166f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>LOAD D1</Text></State><State><Number>1</Number><Text>LOAD D1</Text></State>
+<Connection><ConfigKey>[Channel1],LoadSelectedTrack</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection><Connection><ConfigKey>[DeckOS],browser_load_left_ready</ConfigKey><BindProperty>enabled</BindProperty></Connection><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>0</IsEqual></Transform></Connection></PushButton>
+<PushButton><ObjectName>SettingButton</ObjectName><Pos>262,398</Pos><Size>166f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>LOAD D3</Text></State><State><Number>1</Number><Text>LOAD D3</Text></State>
+<Connection><ConfigKey>[Channel3],LoadSelectedTrack</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection><Connection><ConfigKey>[DeckOS],browser_load_left_ready</ConfigKey><BindProperty>enabled</BindProperty></Connection><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>1</IsEqual></Transform></Connection></PushButton>
+<PushButton><ObjectName>SettingButton</ObjectName><Pos>434,398</Pos><Size>166f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>LOAD D2</Text></State><State><Number>1</Number><Text>LOAD D2</Text></State>
+<Connection><ConfigKey>[Channel2],LoadSelectedTrack</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection><Connection><ConfigKey>[DeckOS],browser_load_right_ready</ConfigKey><BindProperty>enabled</BindProperty></Connection><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>0</IsEqual></Transform></Connection></PushButton>
+<PushButton><ObjectName>SettingButton</ObjectName><Pos>434,398</Pos><Size>166f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>LOAD D4</Text></State><State><Number>1</Number><Text>LOAD D4</Text></State>
+<Connection><ConfigKey>[Channel4],LoadSelectedTrack</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection><Connection><ConfigKey>[DeckOS],browser_load_right_ready</ConfigKey><BindProperty>enabled</BindProperty></Connection><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>1</IsEqual></Transform></Connection></PushButton>
+<PushButton><ObjectName>NavigationButton</ObjectName><Pos>606,398</Pos><Size>188f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+<State><Number>0</Number><Text>PERFORM</Text></State><State><Number>1</Number><Text>PERFORM</Text></State>
+<Connection><ConfigKey>[DeckOS],page</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual>0</IsEqual></Transform></Connection></PushButton>
+</Children><Connection><ConfigKey>[DeckOS],page</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>1</IsEqual></Transform></Connection></WidgetGroup></Template>

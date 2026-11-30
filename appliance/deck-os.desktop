@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Deck OS
+Comment=Stock Mixxx engine proof appliance session
+Exec=/usr/local/bin/deck-os-session
+Type=Application
+DesktopNames=DeckOS

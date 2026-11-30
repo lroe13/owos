@@ -1,0 +1,15 @@
+<!DOCTYPE template>
+<Template>
+  <WidgetGroup><Pos><Variable name="x"/>,6</Pos><Size>192f,44f</Size><Children>
+    <PushButton><ObjectName>CueButton</ObjectName><Pos>0,0</Pos><Size>92f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+      <State><Number>0</Number><Text>CUE <Variable name="i"/></Text></State><State><Number>1</Number><Text>CUE <Variable name="i"/></Text></State>
+      <Connection><ConfigKey><Variable name="group"/>,cue_default</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease><ConnectValueToWidget>false</ConnectValueToWidget></Connection>
+      <Connection><ConfigKey><Variable name="group"/>,cue_indicator</ConfigKey><ConnectValueFromWidget>false</ConnectValueFromWidget></Connection>
+    </PushButton>
+    <PushButton><ObjectName>PlayButton</ObjectName><Pos>98,0</Pos><Size>94f,44f</Size><NumberStates>2</NumberStates>
+      <State><Number>0</Number><Text>PLAY <Variable name="i"/></Text></State><State><Number>1</Number><Text>PAUSE <Variable name="i"/></Text></State>
+      <Connection><ConfigKey><Variable name="group"/>,play</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease><ConnectValueToWidget>false</ConnectValueToWidget></Connection>
+      <Connection><ConfigKey><Variable name="group"/>,play_latched</ConfigKey><ConnectValueFromWidget>false</ConnectValueFromWidget></Connection>
+    </PushButton>
+  </Children></WidgetGroup>
+</Template>

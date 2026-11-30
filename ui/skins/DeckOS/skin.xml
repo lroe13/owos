@@ -1,0 +1,45 @@
+<!DOCTYPE skin>
+<skin>
+  <manifest>
+    <title>DeckOS</title><author>Deck OS contributors</author><version>0.0.1</version>
+    <description>800×480 controller-first performance, browser, sources and utility.</description>
+    <language>en</language><license>GPL-2.0-or-later</license>
+    <attributes>
+      <attribute config_key="[App],num_decks">4</attribute>
+      <attribute config_key="[App],num_samplers">0</attribute>
+      <attribute config_key="[App],num_preview_decks">1</attribute>
+      <attribute config_key="[Controls],ShowDurationRemaining">1</attribute>
+      <attribute config_key="[DeckOS],page">0</attribute>
+      <attribute config_key="[DeckOS],category">4</attribute>
+      <attribute config_key="[DeckOS],deck_pair">0</attribute>
+      <attribute config_key="[DeckOS],reference_deck">1</attribute>
+    </attributes>
+  </manifest>
+  <ObjectName>DeckOS</ObjectName><Size>800f,480f</Size><Layout>vertical</Layout>
+  <Style src="skin:theme.qss"/>
+  <Children><WidgetGroup><ObjectName>Canvas</ObjectName><Size>800f,480f</Size><Children>
+    <DeckOSStatusBar><Pos>0,0</Pos><Size>800f,32f</Size></DeckOSStatusBar>
+    <WidgetGroup><ObjectName>PerformancePage</ObjectName><Pos>0,32</Pos><Size>800f,448f</Size>
+      <Connection><ConfigKey>[DeckOS],page</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>0</IsEqual></Transform></Connection>
+      <Children>
+        <Template src="skin:deck-pair.xml"><SetVariable name="pair">0</SetVariable><SetVariable name="left">1</SetVariable><SetVariable name="right">2</SetVariable></Template>
+        <Template src="skin:deck-pair.xml"><SetVariable name="pair">1</SetVariable><SetVariable name="left">3</SetVariable><SetVariable name="right">4</SetVariable></Template>
+        <WidgetGroup><ObjectName>FXStrip</ObjectName><Pos>0,369</Pos><Size>800f,23f</Size><Children>
+          <Template src="skin:fx-controls.xml"/>
+          <Number><ObjectName>ZoomValue</ObjectName><Pos>680,0</Pos><Size>107f,23f</Size><Text>ZOOM %1</Text><NumberOfDigits>1</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey>[Channel1],waveform_zoom</ConfigKey></Connection><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>0</IsEqual></Transform></Connection></Number>
+          <Number><ObjectName>ZoomValue</ObjectName><Pos>680,0</Pos><Size>107f,23f</Size><Text>ZOOM %1</Text><NumberOfDigits>1</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey>[Channel3],waveform_zoom</ConfigKey></Connection><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>1</IsEqual></Transform></Connection></Number>
+        </Children></WidgetGroup>
+        <WidgetGroup><ObjectName>ActionBar</ObjectName><Pos>0,392</Pos><Size>800f,56f</Size><Children>
+          <PushButton><ObjectName>PerformanceNavigation</ObjectName><Pos>3,6</Pos><Size>154f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>SOURCE</Text></State><State><Number>1</Number><Text>SOURCE</Text></State><Connection><ConfigKey>[DeckOS],page</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual>3</IsEqual></Transform></Connection></PushButton>
+          <PushButton><ObjectName>PerformanceNavigation</ObjectName><Pos>163,6</Pos><Size>154f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>BROWSE</Text></State><State><Number>1</Number><Text>BROWSE</Text></State><Connection><ConfigKey>[DeckOS],page</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual>1</IsEqual></Transform></Connection></PushButton>
+          <PushButton><ObjectName>DeckPairButton</ObjectName><Pos>323,6</Pos><Size>154f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>DECK 1/2</Text></State><State><Number>1</Number><Text>DECK 1/2</Text></State><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual>0</IsEqual></Transform></Connection></PushButton>
+          <PushButton><ObjectName>DeckPairButton</ObjectName><Pos>483,6</Pos><Size>154f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>DECK 3/4</Text></State><State><Number>1</Number><Text>DECK 3/4</Text></State><Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual>1</IsEqual></Transform></Connection></PushButton>
+          <PushButton><ObjectName>PerformanceNavigation</ObjectName><Pos>643,6</Pos><Size>154f,44f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>SETTINGS</Text></State><State><Number>1</Number><Text>SETTINGS</Text></State><Connection><ConfigKey>[DeckOS],page</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual>2</IsEqual></Transform></Connection></PushButton>
+        </Children></WidgetGroup>
+      </Children>
+    </WidgetGroup>
+    <Template src="skin:browser.xml"/>
+    <Template src="skin:utility.xml"/>
+    <Template src="skin:sources.xml"/>
+  </Children></WidgetGroup></Children>
+</skin>

@@ -1,0 +1,15 @@
+#!/bin/sh
+# systemd generator: only the explicitly marked emulator gets local autologin.
+set -eu
+case " $(cat /proc/cmdline) " in
+  *" deckos.emulator=1 "*) ;;
+  *) exit 0 ;;
+esac
+[ "$#" -ge 1 ] && [ -n "$1" ] || exit 1
+dropin="$1/serial-getty@ttyAMA1.service.d"
+mkdir -p "$dropin"
+cat > "$dropin/deck-os-autologin.conf" <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin deck --noclear --keep-baud 115200,38400,9600 - $TERM
+EOF

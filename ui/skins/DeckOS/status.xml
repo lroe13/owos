@@ -1,0 +1,8 @@
+<!DOCTYPE template>
+<Template>
+  <PushButton><ObjectName>DeckStatus</ObjectName><Pos><Variable name="status_x"/>,92</Pos><Size>69f,17f</Size><NumberStates>2</NumberStates>
+    <State><Number>0</Number><Text><Variable name="text"/></Text></State><State><Number>1</Number><Text><Variable name="text"/></Text></State>
+    <Connection><ConfigKey><Variable name="group"/>,<Variable name="control"/></ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnPressAndRelease>true</EmitOnPressAndRelease><ConnectValueToWidget>false</ConnectValueToWidget></Connection>
+    <Connection><ConfigKey><Variable name="group"/>,<Variable name="indicator"/></ConfigKey><ConnectValueFromWidget>false</ConnectValueFromWidget></Connection>
+  </PushButton>
+</Template>

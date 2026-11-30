@@ -1,0 +1,119 @@
+/* Deck OS 800×480 theme. All transport and displayed state come from Mixxx. */
+#DeckOS, #Canvas { background: #101216; color: #eeeeee; }
+WWidgetGroup { border: none; margin: 0; padding: 0; }
+WLabel, WNumber, WNumberPos, WNumberRate, WRateRange, WKey, WTrackProperty, WTime {
+  background: transparent; border: none; color: #eeeeee; font-family: "DejaVu Sans"; font-size: 12px; padding: 0;
+}
+#StatusBar, #ActionBar { background: #252932; }
+#Brand { font-size: 13px; font-weight: bold; }
+#PageTitle { color: #8adbb1; font-size: 12px; font-weight: normal; }
+#DeckHeader { background: #20242c; border-radius: 4px; }
+#DeckBadge1, #DeckBadge3 { background: #347dd0; font-size: 17px; font-weight: bold; border-radius: 3px; }
+#DeckBadge2, #DeckBadge4 { background: #cc8239; font-size: 17px; font-weight: bold; border-radius: 3px; }
+#TrackTitle { font-size: 16px; font-weight: bold; }
+#Artist { color: #aaaaaa; font-size: 12px; }
+#MusicalKey { background: #28594b; color: #b3f5cb; font-size: 15px; font-weight: bold; border-radius: 3px; }
+#TrackTime { font-size: 25px; }
+#BPM { font-size: 34px; font-weight: bold; }
+#SmallLabel, #Pitch, #PitchRange { color: #aaaaaa; font-size: 10px; }
+#DeckStatus { background: #15181e; color: #777777; font-size: 10px; border-radius: 2px; }
+#DeckStatus[value="1"] { background: #244d43; color: #8ae1b2; }
+WPushButton { background: #353a43; color: #eeeeee; font-family: "DejaVu Sans"; font-size: 13px; font-weight: bold; border: none; border-radius: 4px; }
+WPushButton:hover { background: #454d59; }
+#PlayButton { background: #284f80; }
+#PlayButton[value="1"] { background: #28594b; color: #b3f5cb; }
+#CueButton[value="1"] { background: #765725; color: #ffe0a0; }
+
+#BrowserPage, #UtilityPage { background: #101216; }
+#SectionTitle { color: #adb5c1; font-size: 13px; font-weight: bold; }
+#SettingRow { background: #20242c; border-bottom: 1px solid #101216; }
+#SettingLabel { color: #eeeeee; font-size: 15px; }
+#NavigationButton { background: #284f80; }
+#NavigationButton[value="1"] { background: #3470a9; }
+QTableView, QTreeView, WLibrarySidebar, WLibrary, QListView {
+  background: #14181e; alternate-background-color: #1a1f26; color: #eeeeee;
+  selection-background-color: #2b5d8c; selection-color: #ffffff;
+  font-family: "DejaVu Sans"; font-size: 13px; border: none; gridline-color: #252932;
+}
+QTableView::item, QTreeView::item { min-height: 31px; padding: 3px; }
+QHeaderView::section { background: #252932; color: #adb5c1; padding: 5px; border: none; font-size: 12px; font-weight: bold; }
+QLineEdit { background: #20242c; color: #eeeeee; selection-background-color: #2b5d8c; border: 1px solid #384251; border-radius: 3px; padding: 6px; font-size: 14px; }
+QScrollBar:vertical { background: #14181e; width: 12px; }
+QScrollBar::handle:vertical { background: #495363; min-height: 24px; border-radius: 3px; }
+#SettingButton[value="1"] { background: #28594b; color: #b3f5cb; }
+WPushButton:disabled, #SettingButton:disabled, #NavigationButton:disabled {
+  background: #20242c; color: #727985;
+}
+
+#PerformanceNavigation, #DeckPairButton { background: #353a43; color: #eeeeee; font-size: 14px; font-weight: bold; border-radius: 4px; }
+#DeckPairButton[value="1"] { background: #284f80; }
+#FXStrip { background: #101216; }
+#FXCaption { color: #aaaaaa; font-size: 11px; }
+#FXName { color: #eeeeee; font-size: 13px; font-weight: bold; }
+#FXRoute, #ZoomValue { color: #aaaaaa; font-size: 12px; }
+#FXName, #FXBeatValue { background: #252932; color: #edf0f4; border: none; font-size: 13px; }
+#FXName QAbstractItemView { background: #191e24; color: #edf0f4; selection-background-color: #2b5d8c; font-size: 16px; }
+#FXName QAbstractItemView::item { min-height: 32px; }
+#FXRoute, #FXEnabled { background: #252932; color: #adb5c1; font-size: 12px; }
+#FXRoute[value="1"] { background: #2b5d8c; color: #edf0f4; }
+#FXEnabled[value="1"] { background: #28594b; color: #b3f5cb; }
+#FXEnabled:disabled { background: #20242c; color: #727985; }
+#WaveformDeck { color: #eeeeee; font-size: 10px; font-weight: bold; background: transparent; }
+
+#DeckStatus { font-weight: normal; }
+#Pitch, #PitchRange { font-size: 11px; }
+
+/* Native WSearchLineEdit is an editable combo box, not just a QLineEdit.
+   Preserve its dynamic clear-button padding and upstream search history. */
+WSearchLineEdit#BrowserSearch {
+  background: #252932; color: #eeeeee; border: 1px solid #384251;
+  border-radius: 0; padding-left: 10px;
+  font-family: "DejaVu Sans"; font-size: 16px;
+  selection-background-color: #2b5d8c; selection-color: #ffffff;
+}
+WSearchLineEdit#BrowserSearch:focus { border: 1px solid #2b5d8c; }
+WSearchLineEdit#BrowserSearch QLineEdit {
+  background: #252932; color: #eeeeee; border: none; border-radius: 0;
+  padding: 0; font-family: "DejaVu Sans"; font-size: 16px;
+  selection-background-color: #2b5d8c; selection-color: #ffffff;
+}
+WSearchLineEdit#BrowserSearch::drop-down {
+  background: #252932; border: none; border-left: 1px solid #384251;
+}
+WSearchLineEdit#BrowserSearch::down-arrow {
+  image: url(skin:/../Deere/icon/ic_chevron_down_48px.svg);
+}
+WSearchLineEdit#BrowserSearch QAbstractItemView {
+  background: #14171c; alternate-background-color: #252932; color: #eeeeee;
+  selection-background-color: #2b5d8c; selection-color: #ffffff;
+  border: 1px solid #384251; outline: none;
+  font-family: "DejaVu Sans"; font-size: 16px;
+}
+WSearchLineEdit#BrowserSearch QAbstractItemView::item { min-height: 32px; padding: 4px 8px; }
+WSearchLineEdit#BrowserSearch #SearchClearButton {
+  background: #252932; border: none; border-radius: 0;
+  image: url(:/images/library/ic_library_cross_grey.svg);
+}
+WSearchLineEdit#BrowserSearch #SearchClearButton:hover,
+WSearchLineEdit#BrowserSearch #SearchClearButton:focus {
+  background: #2b5d8c;
+  image: url(:/images/library/ic_library_cross_orange.svg);
+}
+
+/* Browse shares the Sources footer palette; engine activity stays distinct. */
+#BrowserPage WPushButton {
+  background: #252932; color: #edf0f4; border: 1px solid #343a44;
+}
+#BrowserPage #NavigationButton, #BrowserPage #NavigationButton[value="1"] {
+  background: #252932; color: #edf0f4; border: 1px solid #343a44;
+}
+#BrowserPage WPushButton:hover, #BrowserPage #NavigationButton:hover {
+  background: #343a44;
+}
+#BrowserPage #SettingButton[value="1"] {
+  background: #28594b; color: #b3f5cb;
+}
+#BrowserPage WPushButton:disabled, #BrowserPage #SettingButton:disabled,
+#BrowserPage #NavigationButton:disabled {
+  background: #20242c; color: #727985; border: 1px solid #343a44;
+}

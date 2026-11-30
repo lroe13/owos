@@ -1,0 +1,23 @@
+diff --git a/src/library/searchqueryparser.cpp b/src/library/searchqueryparser.cpp
+index ae25474..bb8004d 100644
+--- a/src/library/searchqueryparser.cpp
++++ b/src/library/searchqueryparser.cpp
+@@ -5,6 +5,7 @@
+ #include <utility>
+
+ #include "library/searchquery.h"
++#include "library/deckosgroupquery.h"
+ #include "library/trackcollection.h"
+ #include "track/keyutils.h"
+ #include "util/assert.h"
+@@ -182,7 +183,9 @@ void SearchQueryParser::parseTokens(QStringList tokens,
+         const QRegularExpressionMatch textFilterMatch = m_textFilterMatcher.match(token);
+         const QRegularExpressionMatch numericFilterMatch = m_numericFilterMatcher.match(token);
+         const QRegularExpressionMatch specialFilterMatch = m_specialFilterMatcher.match(token);
+-        if (textFilterMatch.hasMatch()) {
++        if (auto groupNode = parseDeckOSGroupQuery(token)) {
++            pNode = std::move(groupNode);
++        } else if (textFilterMatch.hasMatch()) {
+             QString field = textFilterMatch.captured(1);
+             auto [argument, matchMode] = getTextArgument(textFilterMatch.captured(2), &tokens);
+

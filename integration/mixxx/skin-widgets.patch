@@ -1,0 +1,191 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 95eb1c8..9b0b869 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1324,6 +1324,19 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
+   src/widget/wknobcomposed.cpp
+   src/widget/wlabel.cpp
+   src/widget/wlibrary.cpp
++  src/widget/wdeckossources.cpp
++  src/widget/wdeckosutility.cpp
++  src/widget/wdeckosnavigation.cpp
++  src/widget/deckostrackdelegate.cpp
++  src/widget/deckossearchkeyboard.cpp
++  src/widget/wdeckosstatusbar.cpp
++  src/widget/wdeckosbeatselector.cpp
++  src/widget/deckoslibrarygroups.cpp
++  src/widget/deckoslibraryhierarchy.cpp
++  src/library/deckosgroupquery.cpp
++  src/library/deckoskeycompat.cpp
++  src/library/deckosstoragebackend.cpp
++  src/library/deckosstoragebackend.h
+   src/widget/wlibrarysidebar.cpp
+   src/widget/wlibrarytableview.cpp
+   src/widget/wlibrarytextbrowser.cpp
+@@ -4104,3 +4117,31 @@ if(APPLE AND MACOS_BUNDLE)
+     configure_file(cmake/modules/BundleInstall.cmake.in "${CMAKE_CURRENT_BINARY_DIR}/BundleInstall.cmake" @ONLY)
+     install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/BundleInstall.cmake")
+ endif()
++
++# Focused tests for the native Deck OS adapters; keep upstream's full suite separate.
++option(DECKOS_BUILD_UI_TESTS "Build Deck OS native UI integration tests" OFF)
++if(DECKOS_BUILD_UI_TESTS)
++  find_package(GTest REQUIRED)
++  add_executable(deckos-ui-test
++    src/test/main.cpp
++    src/test/mixxxtest.cpp
++    src/test/deckosutilitytest.cpp
++    src/test/deckossearchtest.cpp
++    src/test/deckosnavigationtest.cpp
++    src/test/deckosgroupstest.cpp
++    src/test/deckoskeycompattest.cpp
++    src/test/deckosrekordboxtest.cpp
++    src/test/deckoshierarchytest.cpp
++    src/test/deckosstatustest.cpp
++    src/test/deckosstoragetest.cpp
++    src/test/deckosfxtest.cpp
++    src/test/deckosbrowseractionstest.cpp
++    src/test/librarytest.cpp
++    res/mixxx.qrc
++  )
++  set_target_properties(deckos-ui-test PROPERTIES AUTOMOC ON AUTORCC ON)
++  target_link_libraries(deckos-ui-test PRIVATE mixxx-lib mixxx-gitinfostore rekordbox_metadata Kaitai GTest::gtest Qt${QT_VERSION_MAJOR}::Test)
++  enable_testing()
++  add_test(NAME deckos-ui COMMAND deckos-ui-test)
++  set_tests_properties(deckos-ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
++endif()
+diff --git a/src/skin/legacy/legacyskinparser.cpp b/src/skin/legacy/legacyskinparser.cpp
+index 4b35bcb..6b9fab3 100644
+--- a/src/skin/legacy/legacyskinparser.cpp
++++ b/src/skin/legacy/legacyskinparser.cpp
+@@ -1,6 +1,9 @@
+ #include "skin/legacy/legacyskinparser.h"
+
+ #include <QDir>
++#include <QFileInfo>
++#include <QPointer>
++#include <QTimer>
+ #include <QGridLayout>
+ #include <QLabel>
+ #include <QSplitter>
+@@ -10,6 +13,7 @@
+ #include <QtGlobal>
+
+ #include "control/controlobject.h"
++#include "control/controlpushbutton.h"
+ #include "controllers/controllerlearningeventfilter.h"
+ #include "controllers/controllermanager.h"
+ #include "controllers/keyboard/keyboardeventfilter.h"
+@@ -53,6 +57,13 @@
+ #include "widget/wknobcomposed.h"
+ #include "widget/wlabel.h"
+ #include "widget/wlibrary.h"
++#include "widget/wdeckossources.h"
++#include "widget/wdeckosstatusbar.h"
++#include "widget/wdeckosbeatselector.h"
++#include "widget/wdeckosutility.h"
++#include "widget/wdeckosnavigation.h"
++#include "widget/deckostrackdelegate.h"
++#include "widget/deckossearchkeyboard.h"
+ #include "widget/wlibrarysidebar.h"
+ #include "widget/wnumber.h"
+ #include "widget/wnumberdb.h"
+@@ -613,6 +624,70 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
+         result = wrapWidget(parseRecordingDuration(node));
+     } else if (nodeName == "Splitter") {
+         result = wrapWidget(parseSplitter(node));
++    } else if (nodeName == "DeckOSBeatSelector") {
++        auto* selector = new WDeckOSBeatSelector(m_pParent, m_pEffectsManager);
++        commonWidgetSetup(node, selector, false);
++        selector->setup(node, *m_pContext);
++        result = wrapWidget(selector);
++    } else if (nodeName == "DeckOSStatusBar") {
++        result = wrapWidget(parseStandardWidget<WDeckOSStatusBar>(node));
++    } else if (nodeName == "DeckOSNavigation") {
++        auto* navigation = parseStandardWidget<WDeckOSNavigation>(node);
++        connect(navigation, &WDeckOSNavigation::categoryRequested,
++                m_pLibrary, &Library::deckOsOpenCategory);
++        connect(navigation, &WDeckOSNavigation::categoryRequested, navigation,
++                [navigation](const QString& category) {
++                    if (category == QStringLiteral("Search")) {
++                        QTimer::singleShot(0, navigation, [navigation] {
++                            auto* search = navigation->window()->findChild<WSearchLineEdit*>(
++                                    QStringLiteral("BrowserSearch"));
++                            if (search) {
++                                search->setFocus(Qt::OtherFocusReason);
++                            }
++                        });
++                    }
++                });
++        result = wrapWidget(navigation);
++    } else if (nodeName == "DeckOSUtility") {
++        result = wrapWidget(parseStandardWidget<WDeckOSUtility>(node));
++    } else if (nodeName == "DeckOSSources") {
++        auto* sources = parseStandardWidget<WDeckOSSources>(node);
++        QPointer<PlayerManager> manager(m_pPlayerManager);
++        QPointer<Library> library(m_pLibrary);
++        sources->setSourceInUseChecker([manager, library](const QString& mountRoot) {
++            if (!manager || !library || library->deckOsSourceBusy(mountRoot)) {
++                return true;
++            }
++            const QString root = QDir::cleanPath(mountRoot) + QDir::separator();
++            for (const QString& group : manager->getVisualPlayerGroups()) {
++                const auto* player = manager->getPlayer(group);
++                const auto track = player ? player->getLoadedTrack() : TrackPointer();
++                if (!track) {
++                    continue;
++                }
++                const QFileInfo file(track->getLocation());
++                QString location = file.canonicalFilePath();
++                if (location.isEmpty()) {
++                    location = file.absoluteFilePath();
++                }
++                if (location.startsWith(root)) {
++                    return true;
++                }
++            }
++            return false;
++        });
++        connect(sources, &WDeckOSSources::openSourceRequested,
++                m_pLibrary, &Library::deckOsOpenSource);
++        auto* page = new ControlProxy("[DeckOS]", "page", sources);
++        auto* category = new ControlProxy("[DeckOS]", "category", sources);
++        connect(sources, &WDeckOSSources::openSourceRequested, sources,
++                [page, category](const QString& path) {
++                    category->set(path.isEmpty() ? 4 : 5);
++                    page->set(1);
++                });
++        connect(sources, &WDeckOSSources::pageRequested, sources,
++                [page](int value) { page->set(value); });
++        result = wrapWidget(sources);
+     } else if (nodeName == "LibrarySidebar") {
+         result = wrapWidget(parseLibrarySidebar(node));
+     } else if (nodeName == "Library") {
+@@ -1472,6 +1547,9 @@ QWidget* LegacySkinParser::parseSearchBox(const QDomElement& node) {
+     pLineEditSearch->setup(node, *m_pContext);
+
+     m_pLibrary->bindSearchboxWidget(pLineEditSearch);
++    if (pLineEditSearch->objectName() == QStringLiteral("BrowserSearch")) {
++        configureDeckOSSearch(pLineEditSearch);
++    }
+
+     return pLineEditSearch;
+ }
+@@ -1598,6 +1676,17 @@ QWidget* LegacySkinParser::parseLibrary(const QDomElement& node) {
+     // This must come after the bindLibraryWidget or we will not style any of the
+     // LibraryView's because they have not been added yet.
+     commonWidgetSetup(node, pLibraryWidget, false);
++    if (pLibraryWidget->objectName() == QStringLiteral("BrowserLibrary")) {
++        configureDeckOSLibrary(pLibraryWidget, m_pLibrary);
++        auto* back = new ControlPushButton(ConfigKey("[DeckOS]", "browser_back"));
++        back->setParent(pLibraryWidget);
++        connect(back, &ControlObject::valueChanged, pLibraryWidget,
++                [library = QPointer<Library>(m_pLibrary)](double value) {
++                    if (library && value > 0) {
++                        library->deckOsBack();
++                    }
++                });
++    }
+
+     return pLibraryWidget;
+ }

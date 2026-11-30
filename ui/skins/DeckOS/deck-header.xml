@@ -1,0 +1,32 @@
+<!DOCTYPE template>
+<Template>
+  <WidgetGroup>
+    <ObjectName>DeckHeader</ObjectName><Pos><Variable name="x"/>,2</Pos><Size>390f,115f</Size>
+    <Children>
+      <PushButton><ObjectName>DeckBadge<Variable name="i"/></ObjectName><Pos>8,8</Pos><Size>25f,25f</Size>
+        <NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton>
+        <State><Number>0</Number><Text><Variable name="i"/></Text></State><State><Number>1</Number><Text><Variable name="i"/></Text></State>
+        <Style>WPushButton { border:2px solid transparent; } WPushButton[displayValue="1"] { border:2px solid #59d3a0; }</Style>
+        <Tooltip>Harmonic reference deck</Tooltip>
+        <Connection><ConfigKey>[DeckOS],reference_deck</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><Transform><IsEqual><Variable name="i"/></IsEqual></Transform></Connection>
+      </PushButton>
+      <TrackProperty><ObjectName>TrackTitle</ObjectName><Pos>40,4</Pos><Size>294f,24f</Size><Property>titleInfo</Property><Group><Variable name="group"/></Group><Elide>right</Elide></TrackProperty>
+      <TrackProperty><ObjectName>Artist</ObjectName><Pos>40,24</Pos><Size>294f,19f</Size><Property>artist</Property><Group><Variable name="group"/></Group><Elide>right</Elide></TrackProperty>
+      <Key><ObjectName>MusicalKey</ObjectName><Pos>342,9</Pos><Size>39f,26f</Size><Group><Variable name="group"/></Group><DisplayCents>false</DisplayCents><Alignment>center</Alignment><Connection><ConfigKey><Variable name="group"/>,visual_key</ConfigKey></Connection></Key>
+      <NumberPos><ObjectName>TrackTime</ObjectName><Pos>9,39</Pos><Size>198f,36f</Size><Group><Variable name="group"/></Group><TooltipId>track_time</TooltipId></NumberPos>
+      <NumberBpm><ObjectName>BPM</ObjectName><Pos>210,39</Pos><Size>172f,43f</Size><Group><Variable name="group"/></Group><NumberOfDigits>2</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey><Variable name="group"/>,visual_bpm</ConfigKey></Connection></NumberBpm>
+      <Label><ObjectName>SmallLabel</ObjectName><Pos>10,73</Pos><Size>180f,14f</Size><Text>ELAPSED</Text><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>0</IsEqual></Transform></Connection></Label>
+      <Label><ObjectName>SmallLabel</ObjectName><Pos>10,73</Pos><Size>180f,14f</Size><Text>REMAIN</Text><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>1</IsEqual></Transform></Connection></Label>
+      <Label><ObjectName>SmallLabel</ObjectName><Pos>10,73</Pos><Size>180f,14f</Size><Text>TIME</Text><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual>2</IsEqual></Transform></Connection></Label>
+      <NumberRate><ObjectName>Pitch</ObjectName><Pos>239,76</Pos><Size>65f,14f</Size><Group><Variable name="group"/></Group><NumberOfDigits>2</NumberOfDigits><Alignment>right</Alignment></NumberRate>
+      <Label><ObjectName>SmallLabel</ObjectName><Pos>305,76</Pos><Size>34f,14f</Size><Text>% | ±</Text><Alignment>center</Alignment></Label>
+      <RateRange><ObjectName>PitchRange</ObjectName><Pos>340,76</Pos><Size>25f,14f</Size><Group><Variable name="group"/></Group><Position>Top</Position><Display>range</Display></RateRange>
+      <Label><ObjectName>SmallLabel</ObjectName><Pos>366,76</Pos><Size>16f,14f</Size><Text>%</Text></Label>
+      <Template src="skin:status.xml"><SetVariable name="status_x">8</SetVariable><SetVariable name="text">MT</SetVariable><SetVariable name="control">keylock</SetVariable><SetVariable name="indicator">keylock</SetVariable></Template>
+      <Template src="skin:status.xml"><SetVariable name="status_x">83</SetVariable><SetVariable name="text">Q</SetVariable><SetVariable name="control">quantize</SetVariable><SetVariable name="indicator">quantize</SetVariable></Template>
+      <Template src="skin:status.xml"><SetVariable name="status_x">158</SetVariable><SetVariable name="text">SLIP</SetVariable><SetVariable name="control">slip_enabled</SetVariable><SetVariable name="indicator">slip_enabled</SetVariable></Template>
+      <Template src="skin:status.xml"><SetVariable name="status_x">233</SetVariable><SetVariable name="text">SYNC</SetVariable><SetVariable name="control">sync_enabled</SetVariable><SetVariable name="indicator">sync_enabled</SetVariable></Template>
+      <Template src="skin:status.xml"><SetVariable name="status_x">308</SetVariable><SetVariable name="text">LOOP 4</SetVariable><SetVariable name="control">beatloop_4_toggle</SetVariable><SetVariable name="indicator">beatloop_4_enabled</SetVariable></Template>
+    </Children>
+  </WidgetGroup>
+</Template>

@@ -1,0 +1,14 @@
+<!DOCTYPE template>
+<!-- Native unit 1 / slot 1 controls; parent places this 800x23 strip at y=401. -->
+<Template>
+<WidgetGroup><ObjectName>FXStrip</ObjectName><Size>800f,23f</Size><Children>
+<Label><ObjectName>FXCaption</ObjectName><Pos>12,0</Pos><Size>64f,23f</Size><Text>BEAT FX</Text></Label>
+<EffectSelector><ObjectName>FXName</ObjectName><Pos>80,0</Pos><Size>158f,23f</Size><EffectRack>1</EffectRack><EffectUnit>1</EffectUnit><Effect>1</Effect></EffectSelector>
+<PushButton><ObjectName>FXRoute</ObjectName><Pos>240,0</Pos><Size>60f,23f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>CH 1</Text></State><State><Number>1</Number><Text>CH 1</Text></State><Connection><ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection></PushButton>
+<PushButton><ObjectName>FXRoute</ObjectName><Pos>304,0</Pos><Size>60f,23f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>CH 2</Text></State><State><Number>1</Number><Text>CH 2</Text></State><Connection><ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2]_enable</ConfigKey><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection></PushButton>
+<PushButton><ObjectName>FXRoute</ObjectName><Pos>368,0</Pos><Size>60f,23f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>CH 3</Text></State><State><Number>1</Number><Text>CH 3</Text></State><Connection><ConfigKey>[EffectRack1_EffectUnit1],group_[Channel3]_enable</ConfigKey><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection></PushButton>
+<PushButton><ObjectName>FXRoute</ObjectName><Pos>432,0</Pos><Size>60f,23f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>CH 4</Text></State><State><Number>1</Number><Text>CH 4</Text></State><Connection><ConfigKey>[EffectRack1_EffectUnit1],group_[Channel4]_enable</ConfigKey><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection></PushButton>
+<DeckOSBeatSelector><ObjectName>FXBeatValue</ObjectName><Pos>496,0</Pos><Size>92f,23f</Size><EffectRack>1</EffectRack><EffectUnit>1</EffectUnit><Effect>1</Effect></DeckOSBeatSelector>
+<PushButton><ObjectName>FXEnabled</ObjectName><Pos>594,0</Pos><Size>72f,23f</Size><NumberStates>2</NumberStates><LeftClickIsPushButton>true</LeftClickIsPushButton><State><Number>0</Number><Text>OFF</Text></State><State><Number>1</Number><Text>ON</Text></State><Connection><ConfigKey>[EffectRack1_EffectUnit1_Effect1],enabled</ConfigKey><EmitOnPressAndRelease>true</EmitOnPressAndRelease></Connection><Connection><ConfigKey>[EffectRack1_EffectUnit1_Effect1],loaded</ConfigKey><BindProperty>enabled</BindProperty></Connection></PushButton>
+</Children></WidgetGroup>
+</Template>

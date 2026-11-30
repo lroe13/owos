@@ -1,0 +1,39 @@
+name: Manual ARM64 build and native UI tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-arm64-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-bookworm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    container:
+      # Official debian:bookworm-20261123, verified linux/arm64 manifest.
+      image: debian@sha256:4184f9eb21de4caff3f5437c44cabdd00732da98610ea65135159cba2d9d31dc
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Bootstrap checkout prerequisites in disposable container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Compile pinned engine and run native Qt checks
+        env:
+          DECK_OS_CI_CONTAINER: '1'
+          CI: 'true'
+        run: bash scripts/ci/build-arm64.sh
+      - name: Retain logs and test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-arm64-evidence-${{ github.run_id }}
+          path: build/arm64-ci/
+          if-no-files-found: warn
+          retention-days: 14

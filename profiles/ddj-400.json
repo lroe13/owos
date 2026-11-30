@@ -1,0 +1,28 @@
+{
+  "name": "Pioneer DDJ-400",
+  "status": "upstream-documented; Deck OS hardware validation pending",
+  "decks": 2,
+  "mixxx_version": "2.5.6",
+  "mixxx_commit": "3ebac449e7e5fe2a0186596657696e87ce8b0e56",
+  "mapping": "res/controllers/Pioneer-DDJ-400.midi.xml",
+  "script": "res/controllers/Pioneer-DDJ-400-script.js",
+  "manual": "https://manual.mixxx.org/2.5/en/hardware/controllers/pioneer_ddj_400",
+  "setup_mode": "manual; this file is documentation, not an automatic hardware configuration",
+  "audio_outputs": {
+    "main": {"device": "DDJ-400 (confirm enumerated name)", "channels": [1, 2]},
+    "headphones": {"device": "DDJ-400 (same device)", "channels": [3, 4]}
+  },
+  "browser": {
+    "rotate": "MoveVertical",
+    "press": "MoveFocusForward",
+    "shift_press": "MoveFocusBackward",
+    "load_buttons": "Load selected library track to the respective deck"
+  },
+  "limitations": [
+    "Actual MIDI, LEDs, audio routing and Linux behavior remain untested here.",
+    "Hardware master gain and headphone mixing controls do not mirror software controls.",
+    "Microphone input cannot be recorded through the controller USB interface according to upstream documentation.",
+    "Secondary keyboard, pad FX and keyshift modes are not implemented in the upstream mapping.",
+    "Record firmware version; upstream documents a tempo-slider bug in original firmware. No updater is run by this project."
+  ]
+}

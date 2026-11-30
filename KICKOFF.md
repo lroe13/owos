@@ -1,0 +1,10 @@
+> Reference images mentioned in this historical kickoff are intentionally omitted from the public source snapshot. See [publication scope](PUBLICATION.md).
+
+# Coding agent kickoff prompt
+You are the lead engineer for Deck OS, an open-source standalone DJ appliance targeting Raspberry Pi 4, a 7-inch 800×480 touchscreen, DDJ-400 and DDJ-GRV6. Read AGENTS.md, README.md, all wiki pages and the four approved UI references before coding. The goal is a real offline, controller-first Rekordbox USB / club workflow, not a generic desktop DJ app.
+
+Begin milestone 0.0.1 only. Inspect the repository and environment. Research and pin a suitable upstream Mixxx version; verify license, ARM64 build/runtime requirements, UI/skin/QML integration paths, waveform renderer, DDJ-400 and GRV6 mappings/audio support, and legacy vs Plus Rekordbox import. Record exact sources, commits and unknowns in wiki/research.md. Compare approaches in a short ADR and choose the least invasive feasible route. Do not assume a stable headless Mixxx API exists.
+
+Implement or prepare the smallest executable two-deck proof using upstream functionality: build/run instructions, DDJ-400 profile, master/headphone audio routing, USB library import and readable waveform display. Where actual hardware is absent, use clearly labeled fixtures and provide exact manual validation commands/checklists; do not claim hardware tests passed. Keep USB source read-only. Add reproducible tests/build commands and document limitations. If the environment blocks execution, complete the research, scaffold only justified components and document the blocker.
+
+Do not build the entire roadmap, implement a new audio engine, buy hardware, distribute proprietary files, or redesign the approved UI. At the end report files changed, architectural decisions, exact commands run, test results, hardware-only checks and the next smallest task. Update the wiki with verified findings and progress. Proceed autonomously on reversible work; seek approval for destructive actions or major departures from the spec.

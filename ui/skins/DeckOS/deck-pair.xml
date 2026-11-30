@@ -1,0 +1,16 @@
+<!DOCTYPE template>
+<Template>
+  <WidgetGroup><ObjectName>DeckPair</ObjectName><Pos>0,0</Pos><Size>800f,369f</Size>
+    <Connection><ConfigKey>[DeckOS],deck_pair</ConfigKey><BindProperty>visible</BindProperty><Transform><IsEqual><Variable name="pair"/></IsEqual></Transform></Connection>
+    <Children>
+      <Template src="skin:deck-header.xml"><SetVariable name="x">6</SetVariable><SetVariable name="i"><Variable name="left"/></SetVariable><SetVariable name="group">[Channel<Variable name="left"/>]</SetVariable></Template>
+      <Template src="skin:deck-header.xml"><SetVariable name="x">404</SetVariable><SetVariable name="i"><Variable name="right"/></SetVariable><SetVariable name="group">[Channel<Variable name="right"/>]</SetVariable></Template>
+      <Template src="skin:waveform.xml"><SetVariable name="y">124</SetVariable><SetVariable name="group">[Channel<Variable name="left"/>]</SetVariable></Template>
+      <Template src="skin:waveform.xml"><SetVariable name="y">219</SetVariable><SetVariable name="group">[Channel<Variable name="right"/>]</SetVariable></Template>
+      <Template src="skin:overview.xml"><SetVariable name="y">315</SetVariable><SetVariable name="group">[Channel<Variable name="left"/>]</SetVariable></Template>
+      <Template src="skin:overview.xml"><SetVariable name="y">344</SetVariable><SetVariable name="group">[Channel<Variable name="right"/>]</SetVariable></Template>
+      <Label><ObjectName>WaveformDeck</ObjectName><Pos>14,124</Pos><Size>110f,18f</Size><Text>D<Variable name="left"/></Text></Label>
+      <Label><ObjectName>WaveformDeck</ObjectName><Pos>14,219</Pos><Size>110f,18f</Size><Text>D<Variable name="right"/></Text></Label>
+    </Children>
+  </WidgetGroup>
+</Template>

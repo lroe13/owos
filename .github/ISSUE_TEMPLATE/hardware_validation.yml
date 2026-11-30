@@ -1,0 +1,46 @@
+name: Hardware validation
+description: Record physical testing separately from emulation.
+title: "[Hardware] "
+body:
+  - type: dropdown
+    id: performed
+    attributes:
+      label: Was the test performed on physical hardware?
+      options:
+        - Yes — physical hardware
+        - No — proposed test or emulator observation
+    validations:
+      required: true
+  - type: textarea
+    id: equipment
+    attributes:
+      label: Equipment and artifact
+      description: Image hash/source revision, Pi model, power/cooling, display/touch model, controller/firmware, storage and USB topology.
+    validations:
+      required: true
+  - type: textarea
+    id: image_safeguards
+    attributes:
+      label: Image safeguards and media permissions
+      description: Record the EEPROM updater mask state and whether test media was read-only. Candidate N2 masks automatic EEPROM updates; older artifacts are emulator-only. Do not run firmware updates as part of this report.
+    validations:
+      required: true
+  - type: textarea
+    id: procedure
+    attributes:
+      label: Procedure and measurements
+      description: Reference wiki/hardware-validation.md. Include routing, buffer settings, measurement method, duration and actual observations.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Results by gate
+      description: Mark each applicable gate PASS, FAIL or NOT RUN. Separate master/headphone isolation, controls, media safety and endurance.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence, failures and outstanding questions
+      description: Share only authorized media and redacted logs. A configured buffer size is not a latency measurement.
